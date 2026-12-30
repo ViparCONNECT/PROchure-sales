@@ -12,7 +12,11 @@ import type { ProfileCardData } from "./profile-kit/types";
 import { routeForSlug } from "./config/profileTypes";
 import { matchesSlug } from "./helper/helper";
 
-type PublicProfile = ProfileCardData & { id: string; profileCode?: string | null };
+type PublicProfile = ProfileCardData & {
+    id: string;
+    profileCode?: string | null;
+    profile_card_image?: string | null;
+};
 
 interface Subcategory {
     id: number;
@@ -113,6 +117,27 @@ const buildProfileRoute = (base: string, profile: Partial<PublicProfile>) => {
     const code = normalizeProfileCode(profile.profileCode ?? profile.id ?? null) ?? "profile";
     return `${base}/${code}-${slugifyName(profile.name)}`;
 };
+
+function ProfileListingCard({ profile, showUploadedImage }: { profile: PublicProfile; showUploadedImage: boolean }) {
+    const imageUrl = showUploadedImage ? profile.profile_card_image?.trim() : "";
+    const [imageLoaded, setImageLoaded] = useState(false);
+
+    return (
+        <div className="relative w-full aspect-[1.75/1]">
+            {imageUrl && (
+                <img
+                    src={imageUrl}
+                    alt={`${profile.name ?? "Profile"} profile card`}
+                    className={`absolute inset-0 block w-full h-full object-cover border border-[#3d2835]${imageLoaded ? "" : " invisible"}`}
+                    onLoad={() => setImageLoaded(true)}
+                    onError={() => setImageLoaded(false)}
+                    draggable={false}
+                />
+            )}
+            {(!imageUrl || !imageLoaded) && <ProfileCard data={profile} tone="light" />}
+        </div>
+    );
+}
 
 export default function SubcategoryPage() {
     const { type, category: categorySlug, subcategory: subcategoryParam, profileCode: routeProfileCode } = useParams();
@@ -269,6 +294,10 @@ export default function SubcategoryPage() {
     }
 
     const { category, subcategory } = data;
+    const showUploadedCardImages =
+        type === "professional-consultants-and-practitioners" &&
+        categorySlug === "architecture-engineering" &&
+        subcategoryParam === "architects";
 
     let filteredProfiles = subcategory.profiles.slice();
 
@@ -410,7 +439,11 @@ export default function SubcategoryPage() {
                         className="block w-full text-left shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-prochure-bg"
                         aria-label={`View ${profile.name ?? "profile"}`}
                     >
-                        <ProfileCard data={profile} tone="light" />
+                        <ProfileListingCard
+                            key={`${profile.id}-${profile.profile_card_image ?? ""}`}
+                            profile={profile}
+                            showUploadedImage={showUploadedCardImages}
+                        />
                     </button>
                 ))}
             </div>
