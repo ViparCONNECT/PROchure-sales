@@ -294,11 +294,9 @@ export default function SubcategoryPage() {
     }
 
     const { category, subcategory } = data;
-    const showUploadedCardImages =
-        type === "professional-consultants-and-practitioners" &&
-        categorySlug === "architecture-engineering" &&
-        subcategoryParam === "architects";
-
+    
+    const showUploadedCardImages = true
+    
     let filteredProfiles = subcategory.profiles.slice();
 
     // If we asked the API for filtered results (appliedCity or appliedIsSheOnly),
